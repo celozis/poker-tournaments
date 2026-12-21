@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"time"
@@ -11,6 +12,8 @@ import (
 	"example.com/tournaments/internal/rating/storage"
 	"github.com/redis/go-redis/v9"
 )
+
+var ErrInvalidEvent = errors.New("неверные данные события")
 
 // указатель на хранилище pg
 type RatingService struct {
@@ -36,7 +39,7 @@ func makeKey(clubID, season int) string {
 func (s *RatingService) Apply(ctx context.Context, game models.Finished) error {
 	rows, err := CalculateRows(game)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", ErrInvalidEvent, err)
 	}
 
 	if err := s.store.Save(ctx, game, rows); err != nil {

@@ -3,7 +3,7 @@ package consumer
 import (
 	"context"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"log"
 	"time"
 
@@ -50,14 +50,13 @@ func handle(ctx context.Context, s *service.RatingService, reader *kafka.Reader,
 	var game models.Finished
 
 	if err := json.Unmarshal(msg.Value, &game); err != nil {
-		return err
-	}
-
-	if game.EventID != fmt.Sprintf("finished:%d", game.TournamentID) {
-		return fmt.Errorf("неверный event_id: %s", game.EventID)
+		return skipInvalid(ctx, reader, msg, err)
 	}
 
 	if err := s.Apply(ctx, game); err != nil {
+		if errors.Is(err, service.ErrInvalidEvent) {
+			return skipInvalid(ctx, reader, msg, err)
+		}
 		return err
 	}
 
@@ -67,4 +66,9 @@ func handle(ctx context.Context, s *service.RatingService, reader *kafka.Reader,
 
 	log.Println("Обработано:", game.EventID, "partition:", msg.Partition, "offset:", msg.Offset)
 	return nil
+}
+
+func skipInvalid(ctx context.Context, reader *kafka.Reader, msg kafka.Message, reason error) error {
+	log.Println("Некорректное событие, пропускаем:", msg.Topic, "partition:", msg.Partition, "offset:", msg.Offset, reason)
+	return reader.CommitMessages(ctx, msg)
 }

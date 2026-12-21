@@ -2,6 +2,8 @@ package service
 
 import (
 	"errors"
+	"fmt"
+	"math"
 
 	"example.com/tournaments/internal/rating/models"
 )
@@ -15,8 +17,15 @@ func CalculatePointsForPlace(place, players int) (int, error) {
 
 // принимает игру, считает сколько очков дать каждому игроку, возвращает строки id: сколько очков
 func CalculateRows(game models.Finished) ([]models.Row, error) {
-	if game.EventID == "" || game.TournamentID <= 0 || game.ClubID <= 0 || game.Season <= 0 {
+	if game.EventID != fmt.Sprintf("finished:%d", game.TournamentID) {
+		return nil, errors.New("неверный event_id")
+	}
+	if game.TournamentID <= 0 || game.ClubID <= 0 || game.Season <= 0 {
 		return nil, errors.New("неверные данные турнира")
+	}
+	// В PostgreSQL эти поля имеют тип integer.
+	if game.TournamentID > math.MaxInt32 || game.ClubID > math.MaxInt32 || game.Season > math.MaxInt32 {
+		return nil, errors.New("данные турнира выходят за пределы integer")
 	}
 
 	players := len(game.Results)
@@ -29,7 +38,7 @@ func CalculateRows(game models.Finished) ([]models.Row, error) {
 	rows := []models.Row{}
 
 	for _, result := range game.Results {
-		if result.PlayerID <= 0 || seenPlayers[result.PlayerID] {
+		if result.PlayerID <= 0 || result.PlayerID > math.MaxInt32 || seenPlayers[result.PlayerID] {
 			return nil, errors.New("неверный или повторный ID игрока")
 		}
 

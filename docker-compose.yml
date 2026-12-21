@@ -53,8 +53,7 @@ services:
     ports: ["127.0.0.1:6379:6379"]
   tournament-service:
     build:
-      context: ..
-      dockerfile: deploy/Dockerfile
+      context: .
       args: { TARGET: tournament-service }
     ports: ["127.0.0.1:50051:50051"]
     restart: on-failure
@@ -68,8 +67,7 @@ services:
 
   rating-service:
     build:
-      context: ..
-      dockerfile: deploy/Dockerfile
+      context: .
       args: { TARGET: rating-service }
     ports: ["127.0.0.1:50052:50052"]
     restart: on-failure
@@ -86,8 +84,7 @@ services:
 
   gateway:
     build:
-      context: ..
-      dockerfile: deploy/Dockerfile
+      context: .
       args: { TARGET: gateway }
     ports: ["127.0.0.1:8080:8080"]
     restart: on-failure

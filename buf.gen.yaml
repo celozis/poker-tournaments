@@ -16,3 +16,5 @@ plugins:
       - allow_merge=true
       - merge_file_name=league
       - json_names_for_fields=false
+inputs:
+  - directory: api/proto
