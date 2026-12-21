@@ -1,0 +1,47 @@
+syntax = "proto3";
+package tournament.v1;
+option go_package = "example.com/tournaments/internal/pb/tournament/v1;tournamentv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service TournamentService {
+  rpc CreateTournament(CreateTournamentRequest) returns (Created) {
+    option (google.api.http) = { post: "/v1/tournaments" body: "*" };
+  }
+  rpc ListTournaments(ListTournamentsRequest) returns (TournamentList) {
+    option (google.api.http) = { get: "/v1/clubs/{club_id}/tournaments" };
+  }
+  rpc GetTournament(GetTournamentRequest) returns (TournamentCard) {
+    option (google.api.http) = { get: "/v1/tournaments/{id}" };
+  }
+  rpc Register(PlayerRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { post: "/v1/tournaments/{id}/registrations" body: "*" };
+  }
+  rpc Unregister(PlayerRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = { delete: "/v1/tournaments/{id}/registrations/{player_id}" };
+  }
+  rpc Knockout(PlayerRequest) returns (KnockoutResult) {
+    option (google.api.http) = { post: "/v1/tournaments/{id}/knockouts" body: "*" };
+  }
+}
+message CreateTournamentRequest {
+  int32 club_id = 1;
+  google.protobuf.Timestamp starts_at = 2;
+  int32 capacity = 3;
+}
+message Created { int32 id = 1; }
+message ListTournamentsRequest { int32 club_id = 1; }
+message GetTournamentRequest { int32 id = 1; }
+message PlayerRequest { int32 id = 1; int32 player_id = 2; }
+message TournamentCard {
+  int32 id = 1;
+  int32 club_id = 2;
+  google.protobuf.Timestamp starts_at = 3;
+  int32 capacity = 4;
+  int32 spots_left = 5;
+  string status = 6;
+}
+message TournamentList { repeated TournamentCard items = 1; }
+message KnockoutResult { int32 place = 1; bool finished = 2; }

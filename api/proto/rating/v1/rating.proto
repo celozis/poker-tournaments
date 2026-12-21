@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package rating.v1;
+
+option go_package = "example.com/tournaments/internal/pb/rating/v1;ratingv1";
+
+import "google/api/annotations.proto";
+
+service RatingService {
+  rpc GetClubRating(GetClubRatingRequest) returns (ClubRating) {
+    option (google.api.http) = { get: "/v1/clubs/{club_id}/rating" };
+  }
+
+  rpc GetLeagueRating(GetLeagueRatingRequest) returns (ClubRating) {
+    option (google.api.http) = { get: "/v1/league/rating" };
+  }
+
+  rpc GetClubRatingByTournament(TournamentRatingRequest) returns (ClubRating) {
+    option (google.api.http) = { get: "/v1/tournaments/{tournament_id}/club-rating" };
+  }
+}
+
+message GetClubRatingRequest {
+  int32 club_id = 1;
+  int32 season = 2;
+}
+
+message GetLeagueRatingRequest {
+  int32 season = 1;
+}
+
+message RatingRow {
+  int32 player_id = 1;
+  int32 points = 2;
+}
+
+message ClubRating {
+  repeated RatingRow items = 1;
+}
+
+message TournamentRatingRequest {
+  int32 tournament_id = 1;
+}
+
